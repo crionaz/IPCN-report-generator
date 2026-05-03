@@ -1,0 +1,71 @@
+(function () {
+  window.IPCN = window.IPCN || {};
+
+  window.IPCN.config = {
+    eventCategories: [
+      "Healthcare-associated infection",
+      "Isolation and precautions",
+      "Hand hygiene",
+      "PPE compliance",
+      "Cleaning and disinfection",
+      "Sterilization and equipment",
+      "Exposure incident",
+      "Waste management",
+      "Outbreak or cluster",
+      "Laboratory alert",
+      "Environmental safety",
+      "Other"
+    ],
+    statuses: ["Open", "In-Progress", "Closed", "Escalated", "Unsatisfactory"],
+    templateColumns: [
+      "Event ID",
+      "Event Date",
+      "Event Time",
+      "Ward or Unit",
+      "Reporter Name",
+      "IPCN Name",
+      "Event Category",
+      "Event Type",
+      "Severity",
+      "Patient or Case Reference",
+      "Description",
+      "Immediate Action",
+      "Escalated",
+      "Escalation Reason",
+      "Escalation Responsible Person",
+      "Escalation Responsible Role",
+      "Escalation Responsible Contact",
+      "Current Status",
+      "Closure Note",
+      "Follow-up Due Date",
+      "Final Outcome",
+      "Before Image Reference",
+      "After Image Reference"
+    ],
+    sampleRow: {
+      "Event ID": "EVT-001",
+      "Event Date": "2026-05-01",
+      "Event Time": "08:30",
+      "Ward or Unit": "ICU",
+      "Reporter Name": "Ward Nurse",
+      "IPCN Name": "IPCN Name",
+      "Event Category": "Isolation and precautions",
+      "Event Type": "Isolation breach",
+      "Severity": "Moderate",
+      "Patient or Case Reference": "CASE-102",
+      "Description": "Isolation signage missing during patient transfer.",
+      "Immediate Action": "Reinforced signage and informed duty nurse.",
+      "Escalated": "Yes",
+      "Escalation Reason": "Repeated issue in same ward",
+      "Escalation Responsible Person": "Nurse Manager",
+      "Escalation Responsible Role": "Ward Supervisor",
+      "Escalation Responsible Contact": "manager@hospital.local",
+      "Current Status": "Escalated",
+      "Closure Note": "Pending supervisor follow-up",
+      "Follow-up Due Date": "2026-05-03",
+      "Final Outcome": "Under review",
+      "Before Image Reference": "EVT-001_before_1.jpg",
+      "After Image Reference": "EVT-001_after_1.jpg"
+    }
+  };
+})();

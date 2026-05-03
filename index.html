@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPCN Event Report App</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-brand">
+          <img id="heroLogo" src="assets/logo-placeholder.svg" alt="Hospital logo" class="hero-logo" />
+          <div>
+            <p class="eyebrow">Local hospital tool</p>
+            <h1>IPCN Event Report Builder</h1>
+            <p class="hero-copy">
+              Prepare infection prevention event records, attach multiple evidence images,
+              and generate a clean hospital-branded PDF report.
+            </p>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <span class="chip">Local only</span>
+          <span class="chip">No server</span>
+          <span class="chip">PDF ready</span>
+        </div>
+      </header>
+
+      <nav class="steps" aria-label="App sections">
+        <span>1. Branding</span>
+        <span>2. Import Data</span>
+        <span>3. Images</span>
+        <span>4. Review</span>
+        <span>5. PDF</span>
+      </nav>
+
+      <main class="layout">
+        <section class="panel panel-form">
+          <div class="panel-heading">
+            <h2>Report Setup</h2>
+            <p>Complete the basic report fields before importing events. Your hospital details and logo are saved in this browser automatically.</p>
+          </div>
+
+          <form id="brandingForm" class="form-grid">
+            <label>
+              <span>Hospital name</span>
+              <input type="text" id="hospitalName" placeholder="Example General Hospital" required />
+            </label>
+            <label>
+              <span>IPCN name</span>
+              <input type="text" id="ipcnName" placeholder="Infection Prevention Nurse" required />
+            </label>
+            <label>
+              <span>Department</span>
+              <input type="text" id="departmentName" placeholder="Infection Prevention and Control" />
+            </label>
+            <label>
+              <span>Report title</span>
+              <input type="text" id="reportTitle" value="IPCN Event Summary Report" />
+            </label>
+            <label>
+              <span>Date range from</span>
+              <input type="date" id="dateFrom" required />
+            </label>
+            <label>
+              <span>Date range to</span>
+              <input type="date" id="dateTo" required />
+            </label>
+            <label>
+              <span>Logo image</span>
+              <input type="file" id="logoInput" accept="image/*" />
+            </label>
+            <label>
+              <span>Header note</span>
+              <input type="text" id="headerNote" placeholder="Monthly IPCN surveillance summary" />
+            </label>
+            <label class="field-wide">
+              <span>Footer note</span>
+              <input type="text" id="footerNote" placeholder="Internal hospital use only" />
+            </label>
+          </form>
+
+          <div class="action-row">
+            <button id="resetSettingsBtn" class="button button-secondary" type="button">Reset saved settings</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Excel Template and Import</h2>
+            <p>Use the provided template, then upload the completed file.</p>
+          </div>
+          <div class="action-row">
+            <button id="downloadTemplateBtn" class="button button-primary" type="button">Download Excel-ready template</button>
+            <label class="button button-secondary file-button">
+              <span>Upload Excel or CSV</span>
+              <input type="file" id="excelInput" accept=".csv,.xlsx,.xls" />
+            </label>
+          </div>
+          <div id="importStatus" class="status-box muted" role="status" aria-live="polite">No file uploaded yet.</div>
+          <div id="validationList" class="message-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Manual Event Entry</h2>
+            <p>Add a single event directly when Excel is not needed.</p>
+          </div>
+          <form id="manualEventForm" class="form-grid">
+            <label>
+              <span>Event ID</span>
+              <input type="text" id="manualEventId" placeholder="EVT-001" required />
+            </label>
+            <label>
+              <span>Date</span>
+              <input type="date" id="manualEventDate" required />
+            </label>
+            <label>
+              <span>Time</span>
+              <input type="time" id="manualEventTime" required />
+            </label>
+            <label>
+              <span>Ward or unit</span>
+              <input type="text" id="manualWard" placeholder="ICU" required />
+            </label>
+            <label>
+              <span>Event category</span>
+              <select id="manualCategory" required></select>
+            </label>
+            <label>
+              <span>Event type</span>
+              <input type="text" id="manualType" placeholder="Isolation breach" required />
+            </label>
+            <label>
+              <span>Status</span>
+              <select id="manualStatus" required></select>
+            </label>
+            <label>
+              <span>Severity</span>
+              <select id="manualSeverity">
+                <option value="Low">Low</option>
+                <option value="Moderate">Moderate</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </label>
+            <label>
+              <span>Escalated</span>
+              <select id="manualEscalated">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </label>
+            <label>
+              <span>Responsible person</span>
+              <input type="text" id="manualResponsibleName" placeholder="Name of escalation owner" />
+            </label>
+            <label>
+              <span>Responsible role</span>
+              <input type="text" id="manualResponsibleRole" placeholder="Nurse Manager" />
+            </label>
+            <label>
+              <span>Responsible contact</span>
+              <input type="text" id="manualResponsibleContact" placeholder="Phone or email" />
+            </label>
+            <label class="field-wide">
+              <span>Description</span>
+              <textarea id="manualDescription" rows="3" placeholder="Describe the reported event."></textarea>
+            </label>
+            <label class="field-wide">
+              <span>Immediate action</span>
+              <textarea id="manualAction" rows="2" placeholder="Containment or action taken."></textarea>
+            </label>
+            <div class="field-wide action-row">
+              <button class="button button-primary" type="submit">Add event</button>
+              <button class="button button-secondary" id="clearManualBtn" type="reset">Clear form</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Image Folder Selection</h2>
+            <p>Select multiple images. Filenames should include the Event ID, for example <strong>EVT-001_before_1.jpg</strong>.</p>
+          </div>
+          <div class="action-row">
+            <label class="button button-secondary file-button">
+              <span>Select event images</span>
+              <input type="file" id="imageInput" accept="image/*" multiple />
+            </label>
+          </div>
+          <div id="imageStatus" class="status-box muted" role="status" aria-live="polite">No images selected yet.</div>
+          <div id="unmatchedImages" class="message-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Summary</h2>
+            <p>Review the current reporting period before generating the final report.</p>
+          </div>
+          <div id="summaryCards" class="summary-grid"></div>
+          <div id="categoryBreakdown" class="breakdown-grid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Event Register</h2>
+            <p>All imported and manually added events are shown here. Use the filters to narrow the list. <span id="eventTableCount" class="event-count"></span></p>
+          </div>
+          <div class="filter-row">
+            <label class="filter-field">
+              <span>Status</span>
+              <select id="filterStatus"></select>
+            </label>
+            <label class="filter-field">
+              <span>Category</span>
+              <select id="filterCategory"></select>
+            </label>
+            <label class="filter-field">
+              <span>Sort by</span>
+              <select id="sortBy">
+                <option value="date-desc">Date (newest first)</option>
+                <option value="date-asc">Date (oldest first)</option>
+                <option value="ward">Ward</option>
+                <option value="status">Status</option>
+                <option value="severity">Severity (high first)</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table class="event-table">
+              <thead>
+                <tr>
+                  <th>Event ID</th>
+                  <th>Date</th>
+                  <th>Ward</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Escalated</th>
+                  <th>Responsible Person</th>
+                  <th>Images</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eventTableBody">
+                <tr>
+                  <td colspan="10" class="empty-state">No events loaded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel-report">
+          <div class="panel-heading panel-heading-split">
+            <div>
+              <h2>Report Preview</h2>
+              <p>This preview is used for print and PDF export.</p>
+            </div>
+            <div class="action-row">
+              <button id="previewBtn" class="button button-secondary" type="button">Refresh preview</button>
+              <button id="pdfBtn" class="button button-primary" type="button">Generate PDF</button>
+            </div>
+          </div>
+          <div id="exportValidation" class="message-list" role="alert" aria-live="assertive"></div>
+          <div id="pdfStatus" class="status-box muted" role="status" aria-live="polite"></div>
+          <div id="reportPreview" class="report-preview"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/util.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/excel.js"></script>
+    <script src="js/images.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/pdf.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

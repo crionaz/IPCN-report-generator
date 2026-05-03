@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title desc">
+  <title id="title">Hospital logo placeholder</title>
+  <desc id="desc">Simple placeholder logo for hospital branding</desc>
+  <rect width="120" height="120" rx="28" fill="#f7efe4" />
+  <path d="M60 22c16.5 0 30 13.5 30 30 0 22-30 46-30 46S30 74 30 52c0-16.5 13.5-30 30-30Z" fill="#0b6e4f" opacity="0.16"/>
+  <circle cx="60" cy="48" r="24" fill="#0b6e4f"/>
+  <path d="M54 35h12v10h10v12H66v10H54V57H44V45h10Z" fill="#fffdf8"/>
+  <text x="60" y="102" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#6e665a">Hospital</text>
+</svg>
